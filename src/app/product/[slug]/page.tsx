@@ -400,7 +400,7 @@ export default function ProductDetailPage({
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                  {product.mainCategory} // {product.dressType}
+                  {product.mainCategory} {"//"} {product.dressType}
                 </span>{" "}
                 <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">
                   ·

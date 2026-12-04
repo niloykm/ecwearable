@@ -62,6 +62,19 @@ export default function AdminNewProductPage() {
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+    if (!allowedTypes.includes(file.type)) {
+      setUploadError("Unsupported file type. Please upload JPEG, PNG, WebP, or AVIF.");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError("Image exceeds 5 MB upload limit.");
+      e.target.value = "";
+      return;
+    }
+
     setUploadError("");
     setUploadingSlot(slot);
     try {
@@ -607,7 +620,7 @@ export default function AdminNewProductPage() {
                   <span>{uploadingSlot === "primary" ? "Uploading..." : "Upload to Cloudinary"}</span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
                     disabled={uploadingSlot !== null}
                     onChange={(e) => handleCloudinaryUpload("primary", e)}
                     className="sr-only"
@@ -638,7 +651,7 @@ export default function AdminNewProductPage() {
                   <span>{uploadingSlot === "secondary" ? "Uploading..." : "Upload to Cloudinary"}</span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
                     disabled={uploadingSlot !== null}
                     onChange={(e) => handleCloudinaryUpload("secondary", e)}
                     className="sr-only"

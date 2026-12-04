@@ -1,6 +1,8 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards } from '@nestjs/common';
 import { CloudinaryService } from './cloudinary.service';
+import { AdminAuthGuard } from '../auth/admin-auth.guard';
 
+@UseGuards(AdminAuthGuard)
 @Controller('api/cloudinary')
 export class CloudinaryController {
   constructor(private readonly cloudinaryService: CloudinaryService) {}

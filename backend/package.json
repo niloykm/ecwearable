@@ -1,8 +1,8 @@
 {
-  "name": "aurelia-atelier-backend",
+  "name": "ecwearable-backend",
   "version": "1.0.0",
-  "description": "Modular NestJS Backend for Aurelia Studio Atelier Commerce",
-  "author": "Aurelia Studio Architecture",
+  "description": "Optional NestJS + Prisma Reference Backend Scaffold for ECWEARABLE",
+  "author": "ECWEARABLE Architecture",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {

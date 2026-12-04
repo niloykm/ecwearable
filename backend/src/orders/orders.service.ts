@@ -1,3 +1,8 @@
+/**
+ * In-memory reference implementation paired with the backend/prisma/schema.prisma
+ * blueprint. The default storefront deployment runs in Local Preview Storage Mode
+ * (Zustand + localStorage) unless wired to a live PostgreSQL instance.
+ */
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateOrderDto } from './dto/create-order.dto';
 
@@ -23,7 +28,7 @@ export class OrdersService {
     const year = new Date().getFullYear().toString().slice(-2);
     const month = (new Date().getMonth() + 1).toString().padStart(2, '0');
     const random = Math.floor(1000 + Math.random() * 9000);
-    const orderNumber = `AUR-${year}${month}-${random}`;
+    const orderNumber = `ECW-${year}${month}-${random}`;
     const now = new Date().toISOString();
 
     const newOrder = {

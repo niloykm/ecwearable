@@ -78,18 +78,14 @@ export function optimizeCloudinaryUrl(
 }
 
 /**
- * Upload an image File, Blob, or external URL directly to Cloudinary via our signed API route.
+ * Upload an image File or Blob directly to Cloudinary via our authenticated API route.
  */
 export async function uploadImageToCloudinary(
-  file: File | Blob | string,
+  file: File | Blob,
   folder: string = "ecwearable/products/custom"
 ): Promise<{ url: string; public_id: string; secure_url: string }> {
   const formData = new FormData();
-  if (typeof file === "string") {
-    formData.append("url", file);
-  } else {
-    formData.append("file", file);
-  }
+  formData.append("file", file);
   formData.append("folder", folder);
 
   const response = await fetch("/api/upload/cloudinary", {

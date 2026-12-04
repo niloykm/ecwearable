@@ -56,7 +56,7 @@ export default function OrderTrackingPage({
             </div>
             <div>
               <span className="text-[10px] font-mono tracking-widest uppercase text-emerald-700 dark:text-emerald-400 font-semibold block">
-                FULFILLMENT DOCKET
+                LOCAL PREVIEW DOCKET // FULFILLMENT TRACKER
               </span>
               <h1 className="font-sans text-2xl sm:text-3xl font-black uppercase tracking-tight text-zinc-950 dark:text-white">
                 Order Confirmed

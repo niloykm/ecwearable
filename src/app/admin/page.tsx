@@ -100,6 +100,9 @@ export default function AdminDashboardPage() {
             <h1 className="font-sans text-2xl sm:text-3xl font-black uppercase tracking-tight">
               Commerce &amp; Fulfillment Overview
             </h1>
+            <p className="text-[11px] font-mono text-zinc-500 mt-1">
+              Storage Mode: Local browser preview (Zustand + localStorage). Cloudinary media uploads use server-signed admin requests.
+            </p>
           </div>
 
           <Link

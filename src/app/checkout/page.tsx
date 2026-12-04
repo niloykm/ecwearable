@@ -32,14 +32,14 @@ export default function CheckoutPage() {
   const [formError, setFormError] = useState<string>("");
 
   const [formData, setFormData] = useState<OrderCustomer>({
-    fullName: "Niloy Kumar",
-    email: "niloy.kumar@ecwearable.io",
-    phone: "+880 1712 345678",
-    address: "House 18, Road 7, Sector 4, Uttara",
-    city: "Dhaka",
+    fullName: "",
+    email: "",
+    phone: "",
+    address: "",
+    city: "",
     zone: "DHAKA_METRO",
-    postalCode: "1230",
-    deliveryNotes: "Leave with building reception if unreachable",
+    postalCode: "",
+    deliveryNotes: "",
   });
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("BKASH_NAGAD");
@@ -75,6 +75,10 @@ export default function CheckoutPage() {
       !formData.address.trim()
     ) {
       setFormError("Please complete all required delivery contact and address fields.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      setFormError("Please enter a valid email address.");
       return;
     }
     setFormError("");
@@ -210,7 +214,9 @@ export default function CheckoutPage() {
                       name="fullName"
                       value={formData.fullName}
                       onChange={handleInputChange}
-                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-sm p-3 text-zinc-950 dark:text-white text-sm outline-none focus:border-zinc-950 dark:focus:border-white"
+                      placeholder="e.g. Alex Rivera"
+                      autoComplete="name"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-sm p-3 text-zinc-950 dark:text-white text-sm outline-none focus:border-zinc-950 dark:focus:border-white placeholder:text-zinc-400"
                     />
                   </div>
 
@@ -225,7 +231,9 @@ export default function CheckoutPage() {
                       name="email"
                       value={formData.email}
                       onChange={handleInputChange}
-                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-sm p-3 text-zinc-950 dark:text-white text-sm outline-none focus:border-zinc-950 dark:focus:border-white"
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-sm p-3 text-zinc-950 dark:text-white text-sm outline-none focus:border-zinc-950 dark:focus:border-white placeholder:text-zinc-400"
                     />
                   </div>
 
@@ -240,7 +248,9 @@ export default function CheckoutPage() {
                       name="phone"
                       value={formData.phone}
                       onChange={handleInputChange}
-                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-sm p-3 text-zinc-950 dark:text-white text-sm outline-none focus:border-zinc-950 dark:focus:border-white"
+                      placeholder="+880 1XXX-XXXXXX"
+                      autoComplete="tel"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-sm p-3 text-zinc-950 dark:text-white text-sm outline-none focus:border-zinc-950 dark:focus:border-white placeholder:text-zinc-400"
                     />
                   </div>
 
@@ -255,7 +265,9 @@ export default function CheckoutPage() {
                       name="address"
                       value={formData.address}
                       onChange={handleInputChange}
-                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-sm p-3 text-zinc-950 dark:text-white text-sm outline-none focus:border-zinc-950 dark:focus:border-white"
+                      placeholder="Street address, house / apartment no."
+                      autoComplete="street-address"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-sm p-3 text-zinc-950 dark:text-white text-sm outline-none focus:border-zinc-950 dark:focus:border-white placeholder:text-zinc-400"
                     />
                   </div>
 
@@ -286,7 +298,9 @@ export default function CheckoutPage() {
                       name="city"
                       value={formData.city}
                       onChange={handleInputChange}
-                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-sm p-3 text-zinc-950 dark:text-white text-sm outline-none focus:border-zinc-950 dark:focus:border-white"
+                      placeholder="e.g. Dhaka, 1230"
+                      autoComplete="address-level2"
+                      className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-sm p-3 text-zinc-950 dark:text-white text-sm outline-none focus:border-zinc-950 dark:focus:border-white placeholder:text-zinc-400"
                     />
                   </div>
 
@@ -393,8 +407,12 @@ export default function CheckoutPage() {
                     {formData.fullName} ({formData.phone})
                   </p>
                   <p className="text-zinc-600 dark:text-zinc-400">
-                    {formData.address}, {formData.city}
+                    {[formData.address, formData.city].filter(Boolean).join(", ")}
                   </p>
+                </div>
+
+                <div className="p-3 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                  Local Preview Storage Mode — Orders are saved locally in your browser for demonstration tracking; no real payment is processed.
                 </div>
 
                 <div className="pt-2 flex gap-3">
@@ -502,9 +520,14 @@ export default function CheckoutPage() {
 
           <div className="p-3.5 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-400 flex items-start gap-2.5 leading-relaxed">
             <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
-            <span>
-              Free nationwide shipping on orders over {formatShippingThreshold(currency)}. Every shipment includes our 7-day doorstep sizing exchange guarantee.
-            </span>
+            <div className="space-y-1.5">
+              <span className="block">
+                Free nationwide shipping on orders over {formatShippingThreshold(currency)}. Every shipment includes our 7-day doorstep sizing exchange guarantee.
+              </span>
+              <span className="block text-[11px] font-mono text-zinc-500">
+                Local Preview Storage Mode — Orders are saved locally in your browser for demonstration tracking; no real payment is processed.
+              </span>
+            </div>
           </div>
         </div>
       </div>

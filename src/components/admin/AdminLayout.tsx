@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   LayoutDashboard,
@@ -13,6 +13,7 @@ import {
   Moon,
   Sun,
   ShieldAlert,
+  LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCommerceStore } from "@/store/useCommerceStore";
@@ -20,8 +21,19 @@ import { SPRING_INDICATOR } from "@/components/motion/MotionPrimitives";
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { products, orders } = useCommerceStore();
   const [isDark, setIsDark] = useState<boolean>(false);
+  const [isSigningOut, setIsSigningOut] = useState<boolean>(false);
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    try {
+      await fetch("/api/admin/logout", { method: "POST" });
+    } finally {
+      router.refresh();
+    }
+  };
 
   useEffect(() => {
     const root = document.documentElement;
@@ -78,6 +90,9 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             <span className="text-[10px] font-mono px-2 py-0.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 uppercase font-semibold">
               Admin v2.0
             </span>
+            <span className="hidden md:inline-block text-[10px] font-mono px-2 py-0.5 border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 uppercase font-semibold">
+              LOCAL PREVIEW STORAGE
+            </span>
           </div>
         </div>
 
@@ -102,6 +117,21 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             )}
           >
             {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={isSigningOut}
+            className={cn(
+              "inline-flex items-center gap-1.5 px-2.5 py-2 rounded-sm border text-[11px] font-mono uppercase tracking-wider font-semibold transition-colors disabled:opacity-60",
+              isDark
+                ? "bg-zinc-800 border-zinc-700 text-zinc-100 hover:bg-zinc-700"
+                : "bg-white border-zinc-300 text-zinc-900 hover:bg-zinc-100"
+            )}
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>{isSigningOut ? "Signing Out..." : "Sign Out"}</span>
           </button>
         </div>
       </div>

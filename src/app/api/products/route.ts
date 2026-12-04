@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SEED_PRODUCTS } from "@/data/seedProducts";
 import { Product } from "@/types/commerce";
+import { isRequestAdminAuthenticated } from "@/lib/adminAuth";
 
-// In-memory runtime store for server handlers (synced with client Zustand seed)
+export const runtime = "nodejs";
+
+// In-memory runtime store for server handlers (local preview storage mode)
 let serverProducts: Product[] = [...SEED_PRODUCTS];
 
 export async function GET(request: NextRequest) {
@@ -28,10 +31,14 @@ export async function GET(request: NextRequest) {
     filtered = filtered.filter((p) => p.mainCategory === mainCategory);
   }
   if (dressType) {
-    filtered = filtered.filter((p) => p.dressType.toLowerCase() === dressType.toLowerCase());
+    filtered = filtered.filter(
+      (p) => p.dressType.toLowerCase() === dressType.toLowerCase()
+    );
   }
   if (fabricType) {
-    filtered = filtered.filter((p) => p.fabricType.toLowerCase().includes(fabricType.toLowerCase()));
+    filtered = filtered.filter((p) =>
+      p.fabricType.toLowerCase().includes(fabricType.toLowerCase())
+    );
   }
   if (isNewCollection === "true") {
     filtered = filtered.filter((p) => p.isNewCollection);
@@ -52,6 +59,7 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({
     success: true,
+    storageMode: "local-preview",
     total: filtered.length,
     products: filtered,
   });
@@ -59,23 +67,58 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const body: Product = await request.json();
-    if (!body.name || !body.dressType || !body.fabricType) {
+    const authenticated = await isRequestAdminAuthenticated(request);
+    if (!authenticated) {
       return NextResponse.json(
-        { success: false, error: "Missing required product fields" },
+        { success: false, error: "Unauthorized. Admin sign-in required." },
+        { status: 401 }
+      );
+    }
+
+    const body = (await request.json()) as Partial<Product>;
+    if (
+      !body ||
+      typeof body.name !== "string" ||
+      !body.name.trim() ||
+      typeof body.slug !== "string" ||
+      !body.slug.trim() ||
+      typeof body.dressType !== "string" ||
+      !body.dressType.trim() ||
+      typeof body.fabricType !== "string" ||
+      !body.fabricType.trim() ||
+      typeof body.mainCategory !== "string" ||
+      typeof body.gender !== "string" ||
+      typeof body.ageGroup !== "string" ||
+      typeof body.basePrice !== "number" ||
+      !Number.isFinite(body.basePrice) ||
+      body.basePrice <= 0 ||
+      !Array.isArray(body.colorVariants) ||
+      body.colorVariants.length === 0 ||
+      !Array.isArray(body.sizes) ||
+      body.sizes.length === 0
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Missing or invalid required product fields (name, slug, dressType, fabricType, mainCategory, gender, ageGroup, basePrice, colorVariants, sizes).",
+        },
         { status: 400 }
       );
     }
 
-    serverProducts = [body, ...serverProducts];
+    const newProduct = body as Product;
+    serverProducts = [newProduct, ...serverProducts];
 
     return NextResponse.json({
       success: true,
-      product: body,
+      storageMode: "local-preview",
+      product: newProduct,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    console.error("[API /products POST] Error creating product", error);
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to create product" },
+      { success: false, error: "Failed to create product." },
       { status: 500 }
     );
   }

@@ -1,3 +1,8 @@
+/**
+ * In-memory reference implementation paired with the backend/prisma/schema.prisma
+ * blueprint. The default storefront deployment runs in Local Preview Storage Mode
+ * (Zustand + localStorage) unless wired to a live PostgreSQL instance.
+ */
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 

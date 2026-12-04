@@ -9,16 +9,32 @@ interface SafeImageProps extends Omit<ImageProps, "src"> {
   fallbackSrc?: string;
 }
 
+function isAllowedImageSrc(url: string): boolean {
+  if (!url) return false;
+  if (url.startsWith("/")) return true;
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.protocol === "https:" &&
+      parsed.hostname === "res.cloudinary.com" &&
+      /^\/[^/]+\/image\/upload\//.test(parsed.pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function SafeImage({
   src,
   fallbackSrc = DEFAULT_PRODUCT_IMAGE,
   alt,
   ...rest
 }: SafeImageProps) {
-  const [imgSrc, setImgSrc] = useState(src || fallbackSrc);
+  const sanitizedSrc = isAllowedImageSrc(src) ? src : fallbackSrc;
+  const [imgSrc, setImgSrc] = useState(sanitizedSrc);
 
   useEffect(() => {
-    setImgSrc(src || fallbackSrc);
+    setImgSrc(isAllowedImageSrc(src) ? src : fallbackSrc);
   }, [src, fallbackSrc]);
 
   return (

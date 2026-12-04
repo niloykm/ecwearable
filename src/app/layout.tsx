@@ -23,9 +23,18 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ECWEARABLE — Engineered Everyday Garments & Technical Wearables",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://ecwearable.vercel.app"
+  ),
+  title: {
+    default: "ECWEARABLE — Engineered Everyday Garments & Technical Wearables",
+    template: "%s | ECWEARABLE",
+  },
   description:
     "High-performance technical apparel and everyday essential brand. Heavyweight 280 GSM French Terry, water-repellent ripstop shells, and ergonomic activewear built for daily transit and training.",
+  alternates: {
+    canonical: "/",
+  },
   keywords: [
     "ECWEARABLE",
     "Technical Apparel",
@@ -36,6 +45,21 @@ export const metadata: Metadata = {
     "Everyday Basics",
     "Cordura Daypack",
   ],
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: "ECWEARABLE",
+    title: "ECWEARABLE — Engineered Everyday Garments & Technical Wearables",
+    description:
+      "Heavyweight 280 GSM French Terry, DWR 3-layer ripstop shells, and ergonomic wearables engineered for daily transit and training.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ECWEARABLE — Engineered Everyday Garments & Technical Wearables",
+    description:
+      "Heavyweight 280 GSM French Terry, DWR 3-layer ripstop shells, and ergonomic wearables engineered for daily transit and training.",
+  },
 };
 
 export default function RootLayout({

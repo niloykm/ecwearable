@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class CloudinaryService {
@@ -11,12 +12,39 @@ export class CloudinaryService {
     return url;
   }
 
-  generateSignature(paramsToSign: Record<string, any>) {
-    // Generates signed signature hash for secure client uploads
+  generateSignature(paramsToSign: Record<string, string | number | boolean>) {
+    const apiKey = process.env.CLOUDINARY_API_KEY?.trim();
+    const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim();
+
+    if (!apiKey || !apiSecret) {
+      throw new InternalServerErrorException(
+        'Cloudinary credentials are not configured on this server',
+      );
+    }
+
+    const timestamp = Math.floor(Date.now() / 1000);
+    const signedParams: Record<string, string> = { timestamp: String(timestamp) };
+
+    for (const [key, value] of Object.entries(paramsToSign || {})) {
+      if (value !== undefined && value !== null && key !== 'file' && key !== 'api_key') {
+        signedParams[key] = String(value);
+      }
+    }
+
+    const toSign = Object.keys(signedParams)
+      .sort()
+      .map((key) => `${key}=${signedParams[key]}`)
+      .join('&');
+
+    const signature = crypto
+      .createHash('sha1')
+      .update(`${toSign}${apiSecret}`)
+      .digest('hex');
+
     return {
-      timestamp: Math.round(new Date().getTime() / 1000),
-      signature: 'mock_signed_sha256_hash',
-      apiKey: process.env.CLOUDINARY_API_KEY || 'demo_key',
+      timestamp,
+      signature,
+      apiKey,
     };
   }
 }
