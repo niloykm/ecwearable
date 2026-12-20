@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
+import { ECWearableMark } from "@/components/brand/ECWearableLogo";
 
 export function Footer() {
   return (
@@ -9,9 +10,12 @@ export function Footer() {
         {/* Brand Statement Banner */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 border-b border-zinc-800">
           <div className="md:col-span-5 space-y-3">
-            <span className="text-[10px] tracking-[0.25em] uppercase font-mono text-emerald-400 block">
-              ECWEARABLE // TECHNICAL ATELIER & LAB
-            </span>
+            <div className="flex items-center gap-2.5">
+              <ECWearableMark variant="dark" className="w-6 h-6 flex-shrink-0" />
+              <span className="text-[10px] tracking-[0.25em] uppercase font-mono text-emerald-400">
+                ECWEARABLE // TECHNICAL ATELIER &amp; LAB
+              </span>
+            </div>
             <h3 className="font-sans text-2xl sm:text-3xl font-black uppercase leading-tight tracking-tightest">
               Engineered Everyday Garments & Technical Wearables.
             </h3>

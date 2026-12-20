@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ShieldCheck, Lock, ArrowLeft, AlertCircle, Loader2 } from "lucide-react";
+import { ECWearableMark } from "@/components/brand/ECWearableLogo";
 
 interface AdminLoginGateProps {
   configured: boolean;
@@ -62,9 +63,12 @@ export function AdminLoginGate({ configured }: AdminLoginGateProps) {
             </span>
           </div>
 
-          <h1 className="font-sans text-2xl font-black uppercase tracking-tight text-zinc-950 dark:text-white">
-            ECWEARABLE Command Center
-          </h1>
+          <div className="flex items-center gap-2.5">
+            <ECWearableMark className="w-7 h-7 flex-shrink-0" />
+            <h1 className="font-sans text-2xl font-black uppercase tracking-tight text-zinc-950 dark:text-white">
+              ECWEARABLE Command Center
+            </h1>
+          </div>
           <p className="text-xs font-mono text-zinc-600 dark:text-zinc-400">
             Local Preview Storage Mode · Authenticated access required for catalog mutations, orders, and media uploads.
           </p>

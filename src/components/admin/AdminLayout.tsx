@@ -18,6 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useCommerceStore } from "@/store/useCommerceStore";
 import { SPRING_INDICATOR } from "@/components/motion/MotionPrimitives";
+import { ECWearableMark } from "@/components/brand/ECWearableLogo";
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -83,7 +84,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           </Link>
           <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">|</span>
           <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0" aria-hidden="true" />
+            <ECWearableMark className="w-6 h-6 flex-shrink-0" />
             <span className="font-sans text-sm sm:text-base uppercase tracking-tight font-black">
               ECWEARABLE Command Center
             </span>

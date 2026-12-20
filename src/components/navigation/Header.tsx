@@ -23,6 +23,7 @@ import { useCommerceStore } from "@/store/useCommerceStore";
 import { cn, formatPrice, formatShippingThreshold } from "@/lib/utils";
 import { DEFAULT_PRODUCT_IMAGE, getGarmentObjectPosition, optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { ECWearableMark } from "@/components/brand/ECWearableLogo";
 import {
   BACKDROP_TRANSITION,
   DRAWER_TRANSITION,
@@ -415,13 +416,16 @@ export function Header() {
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          <Link href="/" className="flex flex-col items-start gap-1 flex-shrink-0 group">
-            <span className="font-sans text-[15px] sm:text-xl font-black tracking-tight uppercase text-zinc-950 dark:text-white leading-none whitespace-nowrap">
-              ECWEARABLE
-            </span>
-            {" "}
-            <span className="text-[9px] tracking-[0.14em] uppercase font-mono text-zinc-500 dark:text-zinc-400 leading-none hidden xl:block whitespace-nowrap">
-              Engineered Garments &amp; Lab
+          <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group">
+            <ECWearableMark className="w-7 h-7 sm:w-8 sm:h-8 flex-shrink-0" />
+            <span className="flex flex-col items-start gap-1">
+              <span className="font-sans text-[15px] sm:text-xl font-black tracking-tight uppercase text-zinc-950 dark:text-white leading-none whitespace-nowrap">
+                ECWEARABLE
+              </span>
+              {" "}
+              <span className="text-[9px] tracking-[0.14em] uppercase font-mono text-zinc-500 dark:text-zinc-400 leading-none hidden xl:block whitespace-nowrap">
+                Engineered Garments &amp; Lab
+              </span>
             </span>
           </Link>
         </div>
