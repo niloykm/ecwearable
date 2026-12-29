@@ -8,6 +8,7 @@ import { useCommerceStore } from "@/store/useCommerceStore";
 import { formatPrice } from "@/lib/utils";
 import { DEFAULT_PRODUCT_IMAGE, getGarmentObjectPosition, optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { acquireScrollLock, releaseScrollLock } from "@/lib/scrollLock";
 import {
   BACKDROP_TRANSITION,
   DRAWER_TRANSITION,
@@ -29,11 +30,15 @@ export function SearchModal() {
 
   useEffect(() => {
     if (!isSearchOpen) return;
+    acquireScrollLock();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") toggleSearch(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      releaseScrollLock();
+    };
   }, [isSearchOpen, toggleSearch]);
 
   const filteredProducts = query.trim()
@@ -88,7 +93,7 @@ export function SearchModal() {
                   type="button"
                   onClick={() => toggleSearch(false)}
                   aria-label="Close search modal"
-                  className="p-1.5 text-zinc-500 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-sm transition-colors ml-2"
+                  className="max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center p-1.5 text-zinc-500 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-sm active:scale-95 transition-transform duration-180 ml-2"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -102,7 +107,7 @@ export function SearchModal() {
                     key={tag}
                     type="button"
                     onClick={() => setQuery(tag)}
-                    className="px-2.5 py-1 text-xs font-sans bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 rounded-sm transition-colors"
+                    className="px-2.5 py-1 max-lg:min-h-[44px] text-xs font-sans bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 rounded-sm active:scale-[0.98] transition-transform duration-180"
                   >
                     {tag}
                   </button>
@@ -140,7 +145,7 @@ export function SearchModal() {
                             key={p.id}
                             href={`/product/${p.slug}`}
                             onClick={() => toggleSearch(false)}
-                            className="flex items-center justify-between gap-3 p-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-900 border border-transparent hover:border-zinc-200 dark:hover:border-zinc-800 rounded-sm transition-all duration-200 group"
+                            className="flex items-center justify-between gap-3 p-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-900 border border-transparent hover:border-zinc-200 dark:hover:border-zinc-800 rounded-sm active:scale-[0.99] transition-[transform,opacity] duration-180 group"
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <div className="relative w-12 h-14 bg-zinc-100 dark:bg-zinc-900 overflow-hidden border border-zinc-200 dark:border-zinc-800 flex-shrink-0">

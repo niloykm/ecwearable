@@ -6,6 +6,7 @@ import { X, Ruler, UserCheck, Sparkles } from "lucide-react";
 import { Product } from "@/types/commerce";
 import { useCommerceStore } from "@/store/useCommerceStore";
 import { cn } from "@/lib/utils";
+import { acquireScrollLock, releaseScrollLock } from "@/lib/scrollLock";
 import {
   BACKDROP_TRANSITION,
   DRAWER_TRANSITION,
@@ -31,11 +32,15 @@ export function SizeGuideModal({ product, isOpen, onClose }: SizeGuideModalProps
 
   useEffect(() => {
     if (!isOpen) return;
+    acquireScrollLock();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      releaseScrollLock();
+    };
   }, [isOpen, onClose]);
 
   const handleUnitToggle = (u: "INCH" | "CM") => {
@@ -103,7 +108,7 @@ export function SizeGuideModal({ product, isOpen, onClose }: SizeGuideModalProps
                   type="button"
                   onClick={onClose}
                   aria-label="Close Size Guide"
-                  className="p-1.5 text-zinc-500 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-sm transition-colors"
+                  className="max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center p-1.5 text-zinc-500 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-sm active:scale-95 transition-transform duration-180"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -136,7 +141,7 @@ export function SizeGuideModal({ product, isOpen, onClose }: SizeGuideModalProps
                         type="button"
                         onClick={() => handleUnitToggle(opt.id)}
                         className={cn(
-                          "relative px-3 py-1 text-xs font-mono transition-colors rounded-[2px]",
+                          "relative max-lg:min-h-[44px] px-3 py-1 text-xs font-mono active:scale-95 transition-transform duration-180 rounded-[2px]",
                           active
                             ? "text-white dark:text-zinc-950 font-bold"
                             : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200"

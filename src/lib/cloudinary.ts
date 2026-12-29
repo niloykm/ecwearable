@@ -49,11 +49,19 @@ export function optimizeCloudinaryUrl(
   } = options;
 
   if (url.includes("res.cloudinary.com")) {
-    const uploadIndex = url.indexOf("/upload/");
-    if (uploadIndex === -1) return url;
+    let normalizedUrl = url;
+    if (!normalizedUrl.includes("/image/upload/")) {
+      normalizedUrl = normalizedUrl.replace(
+        /^(https?:\/\/res\.cloudinary\.com\/[^/]+)\/(?!image\/upload\/)/,
+        "$1/image/upload/"
+      );
+    }
 
-    const prefix = url.substring(0, uploadIndex + 8);
-    let suffix = url.substring(uploadIndex + 8);
+    const uploadIndex = normalizedUrl.indexOf("/upload/");
+    if (uploadIndex === -1) return normalizedUrl;
+
+    const prefix = normalizedUrl.substring(0, uploadIndex + 8);
+    let suffix = normalizedUrl.substring(uploadIndex + 8);
 
     // Strip any leading transform segment (e.g. f_auto,q_auto/) before rebuilding cleanly
     if (suffix.startsWith("f_") || suffix.startsWith("q_") || suffix.startsWith("w_")) {

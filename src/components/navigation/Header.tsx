@@ -24,6 +24,7 @@ import { cn, formatPrice, formatShippingThreshold } from "@/lib/utils";
 import { DEFAULT_PRODUCT_IMAGE, getGarmentObjectPosition, optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { ECWearableMark } from "@/components/brand/ECWearableLogo";
+import { acquireScrollLock, releaseScrollLock } from "@/lib/scrollLock";
 import {
   BACKDROP_TRANSITION,
   DRAWER_TRANSITION,
@@ -167,6 +168,12 @@ export function Header() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    acquireScrollLock();
+    return () => releaseScrollLock();
+  }, [mobileMenuOpen]);
 
   const totalCartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
   const totalWishlistCount = wishlist.length;
@@ -409,7 +416,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="lg:hidden p-1.5 -ml-1 text-zinc-800 dark:text-zinc-200 hover:text-black dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-sm transition-colors flex-shrink-0"
+            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center p-1.5 -ml-2 text-zinc-800 dark:text-zinc-200 hover:text-black dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-sm active:scale-95 transition-transform duration-180 flex-shrink-0"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -439,7 +446,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => toggleSearch(true)}
-            className="md:hidden p-2 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-sm transition-colors"
+            className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center p-2 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-sm active:scale-95 transition-transform duration-180"
             aria-label="Search catalog"
           >
             <Search className="w-4 h-4" />
@@ -572,7 +579,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => toggleWishlist(true)}
-            className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 sm:py-2 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-zinc-950 dark:hover:border-white hover:text-zinc-950 dark:hover:text-white rounded-sm transition-colors duration-200"
+            className="flex items-center justify-center gap-1 sm:gap-1.5 max-lg:min-w-[44px] max-lg:min-h-[44px] px-2 sm:px-2.5 py-1.5 sm:py-2 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-zinc-950 dark:hover:border-white hover:text-zinc-950 dark:hover:text-white rounded-sm active:scale-[0.98] transition-transform duration-180"
             aria-label={`Open Wishlist (${totalWishlistCount} saved)`}
           >
             <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
@@ -585,7 +592,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => toggleCart(true)}
-            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] sm:text-xs font-sans uppercase tracking-wider font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.98] rounded-sm transition-all duration-200 shadow-sm whitespace-nowrap"
+            className="flex items-center justify-center gap-1.5 sm:gap-2 max-lg:min-h-[44px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] sm:text-xs font-sans uppercase tracking-wider font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.98] rounded-sm transition-transform duration-180 shadow-sm whitespace-nowrap"
             aria-label={`Open Shopping Bag (${totalCartCount} items)`}
           >
             <ShoppingBag className="w-3.5 h-3.5 flex-shrink-0" />
@@ -598,9 +605,9 @@ export function Header() {
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
+            initial={{ opacity: 0, y: -8, clipPath: "inset(0 0 100% 0)" }}
+            animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)" }}
+            exit={{ opacity: 0, y: -6, clipPath: "inset(0 0 100% 0)" }}
             transition={DRAWER_TRANSITION}
             className="lg:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden shadow-lg"
           >
@@ -611,7 +618,7 @@ export function Header() {
                     key={link.label}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="group text-xs uppercase tracking-wider font-medium text-zinc-800 dark:text-zinc-200 hover:text-black dark:hover:text-white py-2.5 border-b border-zinc-100 dark:border-zinc-900 flex items-center justify-between transition-colors duration-200"
+                    className="group min-h-[44px] text-xs uppercase tracking-wider font-medium text-zinc-800 dark:text-zinc-200 hover:text-black dark:hover:text-white py-2.5 border-b border-zinc-100 dark:border-zinc-900 flex items-center justify-between active:scale-[0.99] transition-transform duration-180"
                   >
                     <span>{link.label}</span>
                     <ArrowRight className="w-3.5 h-3.5 text-zinc-400 transition-transform duration-200 ease-editorial group-hover:translate-x-1" />
@@ -641,7 +648,7 @@ export function Header() {
                             onClick={() => setUnit(u.value)}
                             aria-pressed={active}
                             className={cn(
-                              "relative px-3 py-1 rounded-[2px] transition-colors duration-200",
+                              "relative min-w-[44px] min-h-[44px] px-3 py-1 rounded-[2px] active:scale-95 transition-transform duration-180",
                               active
                                 ? "text-white dark:text-zinc-950 font-bold"
                                 : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
@@ -682,7 +689,7 @@ export function Header() {
                             onClick={() => setCurrency(c.code)}
                             aria-pressed={active}
                             className={cn(
-                              "relative px-3 py-1 rounded-[2px] transition-colors duration-200",
+                              "relative min-w-[44px] min-h-[44px] px-3 py-1 rounded-[2px] active:scale-95 transition-transform duration-180",
                               active
                                 ? "text-white dark:text-zinc-950 font-bold"
                                 : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"

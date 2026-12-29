@@ -175,7 +175,7 @@ export default function AdminDashboardPage() {
               {categoryBreakdown.map((d) => (
                 <div
                   key={d.label}
-                  className={`${d.color} h-full transition-all`}
+                  className={`${d.color} h-full transition-opacity duration-180`}
                   style={{ width: `${d.percent}%` }}
                   title={`${d.label}: ${d.percent}%`}
                 />

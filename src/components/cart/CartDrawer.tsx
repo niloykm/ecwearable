@@ -12,6 +12,7 @@ import {
 } from "@/lib/utils";
 import { DEFAULT_PRODUCT_IMAGE, getGarmentObjectPosition, optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { acquireScrollLock, releaseScrollLock } from "@/lib/scrollLock";
 import {
   BACKDROP_TRANSITION,
   DRAWER_TRANSITION,
@@ -32,11 +33,15 @@ export function CartDrawer() {
 
   useEffect(() => {
     if (!isCartOpen) return;
+    acquireScrollLock();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") toggleCart(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      releaseScrollLock();
+    };
   }, [isCartOpen, toggleCart]);
 
   const itemCount = cart.reduce((total, i) => total + i.quantity, 0);
@@ -87,7 +92,7 @@ export function CartDrawer() {
                 <button
                   type="button"
                   onClick={() => toggleCart(false)}
-                  className="p-1.5 text-zinc-500 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-sm transition-colors"
+                  className="max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center p-1.5 text-zinc-500 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-sm active:scale-95 transition-transform duration-180"
                   aria-label="Close Shopping Bag"
                 >
                   <X className="w-4 h-4" />
@@ -122,9 +127,9 @@ export function CartDrawer() {
                 </div>
                 <div className="w-full bg-zinc-200 dark:bg-zinc-800 h-1.5 overflow-hidden">
                   <motion.div
-                    className="bg-zinc-950 dark:bg-zinc-100 h-full"
+                    className="bg-zinc-950 dark:bg-zinc-100 w-full h-full origin-left"
                     initial={false}
-                    animate={{ width: `${progressPercent}%` }}
+                    animate={{ scaleX: progressPercent / 100 }}
                     transition={{ duration: 0.36, ease: MOTION_EASE }}
                   />
                 </div>
@@ -144,7 +149,7 @@ export function CartDrawer() {
                     <Link
                       href="/shop?collection=new"
                       onClick={() => toggleCart(false)}
-                      className="px-6 py-2.5 bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs uppercase tracking-wider font-sans font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 rounded-sm transition-colors"
+                      className="px-6 py-2.5 max-lg:min-h-[44px] inline-flex items-center justify-center bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs uppercase tracking-wider font-sans font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 rounded-sm active:scale-[0.98] transition-transform duration-180"
                     >
                       Shop New Arrivals
                     </Link>
@@ -193,7 +198,7 @@ export function CartDrawer() {
                               <button
                                 type="button"
                                 onClick={() => removeFromCart(item.id)}
-                                className="text-zinc-500 hover:text-red-600 transition-colors p-1 -mr-1 -mt-1"
+                                className="relative text-zinc-500 hover:text-red-600 active:scale-95 transition-transform duration-180 p-1 -mr-1 -mt-1 max-lg:after:content-[''] max-lg:after:absolute max-lg:after:left-1/2 max-lg:after:top-1/2 max-lg:after:-translate-x-1/2 max-lg:after:-translate-y-1/2 max-lg:after:w-11 max-lg:after:h-11"
                                 aria-label={`Remove ${item.product.name}`}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -231,7 +236,7 @@ export function CartDrawer() {
                               <button
                                 type="button"
                                 onClick={() => updateCartQuantity(item.id, item.quantity - 1)}
-                                className="p-1.5 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 transition-colors"
+                                className="max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center p-1.5 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 active:scale-95 transition-transform duration-180"
                                 aria-label="Decrease quantity"
                               >
                                 <Minus className="w-3 h-3" />
@@ -242,7 +247,7 @@ export function CartDrawer() {
                               <button
                                 type="button"
                                 onClick={() => updateCartQuantity(item.id, item.quantity + 1)}
-                                className="p-1.5 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 transition-colors"
+                                className="max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center p-1.5 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 active:scale-95 transition-transform duration-180"
                                 aria-label="Increase quantity"
                               >
                                 <Plus className="w-3 h-3" />
@@ -288,7 +293,7 @@ export function CartDrawer() {
                   <Link
                     href="/checkout"
                     onClick={() => toggleCart(false)}
-                    className="w-full flex items-center justify-center gap-2 py-3.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs uppercase tracking-wider font-sans font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 rounded-sm transition-colors shadow-sm"
+                    className="w-full flex items-center justify-center gap-2 py-3.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs uppercase tracking-wider font-sans font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 rounded-sm active:scale-[0.98] transition-transform duration-180 shadow-sm"
                   >
                     <span>Proceed to Checkout</span>
                     <ArrowRight className="w-4 h-4" />

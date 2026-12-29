@@ -8,6 +8,7 @@ import { useCommerceStore } from "@/store/useCommerceStore";
 import { ProductCard } from "@/components/product/ProductCard";
 import { TargetGender } from "@/types/commerce";
 import { formatPrice, cn } from "@/lib/utils";
+import { acquireScrollLock, releaseScrollLock } from "@/lib/scrollLock";
 import {
   BACKDROP_TRANSITION,
   DRAWER_TRANSITION,
@@ -141,7 +142,7 @@ function ShopFilterControls({
                   onClick={() => setSelectedGender(g.val)}
                   aria-pressed={active}
                   className={cn(
-                    "relative py-1.5 px-2.5 text-xs font-mono border rounded-sm text-center transition-colors duration-200 overflow-hidden",
+                    "relative max-lg:min-h-[44px] py-1.5 px-2.5 text-xs font-mono border rounded-sm text-center active:scale-[0.98] transition-transform duration-180 overflow-hidden",
                     active
                       ? "text-white dark:text-zinc-950 border-zinc-950 dark:border-white font-bold"
                       : "border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400"
@@ -181,7 +182,7 @@ function ShopFilterControls({
                   }}
                   aria-pressed={active}
                   className={cn(
-                    "relative w-full text-left px-2.5 py-1.5 text-xs rounded-sm transition-colors duration-200 flex items-center justify-between overflow-hidden",
+                    "relative w-full text-left max-lg:min-h-[44px] px-2.5 py-1.5 text-xs rounded-sm active:scale-[0.99] transition-transform duration-180 flex items-center justify-between overflow-hidden",
                     active
                       ? "text-white dark:text-zinc-950 font-semibold"
                       : "text-zinc-700 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-950 dark:hover:text-white"
@@ -220,7 +221,7 @@ function ShopFilterControls({
                   onClick={() => setSelectedSize(s)}
                   aria-pressed={active}
                   className={cn(
-                    "relative py-1.5 px-1.5 text-[11px] font-mono font-medium border rounded-sm text-center truncate transition-colors duration-200 overflow-hidden",
+                    "relative max-lg:min-h-[44px] py-1.5 px-1.5 text-[11px] font-mono font-medium border rounded-sm text-center truncate active:scale-[0.98] transition-transform duration-180 overflow-hidden",
                     active
                       ? "text-white dark:text-zinc-950 border-zinc-950 dark:border-white font-bold"
                       : "border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400"
@@ -269,7 +270,7 @@ function ShopFilterControls({
                 aria-label={`Filter by color ${c.name}`}
                 aria-pressed={selectedColor === c.name}
                 className={cn(
-                  "w-6 h-6 rounded-full border-2 transition-all duration-200 ease-editorial p-0.5",
+                  "relative w-6 h-6 rounded-full border-2 transition-[transform,opacity] duration-180 ease-editorial p-0.5 active:scale-95 max-lg:after:content-[''] max-lg:after:absolute max-lg:after:left-1/2 max-lg:after:top-1/2 max-lg:after:-translate-x-1/2 max-lg:after:-translate-y-1/2 max-lg:after:w-11 max-lg:after:h-11",
                   selectedColor === c.name
                     ? "border-zinc-950 dark:border-white scale-110 ring-1 ring-zinc-400"
                     : "border-transparent opacity-80 hover:opacity-100 hover:scale-105"
@@ -342,7 +343,7 @@ function ShopFilterControls({
                   onClick={() => setSelectedFitType(fit)}
                   aria-pressed={active}
                   className={cn(
-                    "relative w-full text-left px-2.5 py-1.5 text-xs rounded-sm transition-colors duration-200 flex items-center justify-between overflow-hidden",
+                    "relative w-full text-left max-lg:min-h-[44px] px-2.5 py-1.5 text-xs rounded-sm active:scale-[0.99] transition-transform duration-180 flex items-center justify-between overflow-hidden",
                     active
                       ? "text-zinc-950 dark:text-white font-bold"
                       : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
@@ -458,11 +459,15 @@ export function ShopClient({ initialParams = {} }: { initialParams?: ShopInitial
 
   useEffect(() => {
     if (!mobileFilterOpen) return;
+    acquireScrollLock();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMobileFilterOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      releaseScrollLock();
+    };
   }, [mobileFilterOpen]);
 
   const filterOptions = useMemo(() => {
@@ -749,7 +754,7 @@ export function ShopClient({ initialParams = {} }: { initialParams?: ShopInitial
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="px-3 py-1.5 text-xs font-mono uppercase bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-300 dark:hover:bg-zinc-700 active:scale-[0.98] rounded-sm transition-all duration-200 flex items-center gap-1.5"
+                  className="px-3 py-1.5 max-lg:min-h-[44px] text-xs font-mono uppercase bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-300 dark:hover:bg-zinc-700 active:scale-[0.98] rounded-sm transition-transform duration-180 flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>Reset ({activeFilterCount})</span>
@@ -767,7 +772,7 @@ export function ShopClient({ initialParams = {} }: { initialParams?: ShopInitial
           <button
             type="button"
             onClick={() => setMobileFilterOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-sans uppercase tracking-wider font-semibold rounded-sm active:scale-[0.98] transition-all duration-200"
+            className="min-h-[44px] flex items-center gap-2 px-3.5 py-2 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-sans uppercase tracking-wider font-semibold rounded-sm active:scale-[0.98] transition-transform duration-180"
           >
             <Filter className="w-3.5 h-3.5" />
             <span>Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ""}</span>
@@ -840,7 +845,7 @@ export function ShopClient({ initialParams = {} }: { initialParams?: ShopInitial
                       aria-selected={active}
                       onClick={() => setSelectedDressType(dtype)}
                       className={cn(
-                        "relative px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider border rounded-sm whitespace-nowrap transition-colors duration-200 flex-shrink-0 overflow-hidden",
+                        "relative max-lg:min-h-[44px] px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider border rounded-sm whitespace-nowrap active:scale-[0.98] transition-transform duration-180 flex-shrink-0 overflow-hidden",
                         active
                           ? "text-white dark:text-zinc-950 border-zinc-950 dark:border-white font-bold"
                           : "bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 hover:text-zinc-950 dark:hover:text-white"
@@ -989,7 +994,7 @@ export function ShopClient({ initialParams = {} }: { initialParams?: ShopInitial
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="px-5 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-sans uppercase font-bold tracking-wider hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.98] rounded-sm transition-all duration-200"
+                    className="px-5 py-2.5 max-lg:min-h-[44px] bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-sans uppercase font-bold tracking-wider hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.98] rounded-sm transition-transform duration-180"
                   >
                     Reset All Filters
                   </button>
@@ -1046,7 +1051,7 @@ export function ShopClient({ initialParams = {} }: { initialParams?: ShopInitial
                     type="button"
                     onClick={() => setMobileFilterOpen(false)}
                     aria-label="Close Filters"
-                    className="p-1 text-zinc-600 hover:text-zinc-950 dark:hover:text-white transition-colors duration-200"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center p-1 text-zinc-600 hover:text-zinc-950 dark:hover:text-white active:scale-95 transition-transform duration-180"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1060,14 +1065,14 @@ export function ShopClient({ initialParams = {} }: { initialParams?: ShopInitial
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="flex-1 py-2.5 border border-zinc-300 dark:border-zinc-700 text-xs font-sans uppercase font-bold rounded-sm hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors duration-200"
+                    className="flex-1 min-h-[44px] py-2.5 border border-zinc-300 dark:border-zinc-700 text-xs font-sans uppercase font-bold rounded-sm hover:bg-zinc-100 dark:hover:bg-zinc-900 active:scale-[0.98] transition-transform duration-180"
                   >
                     Reset
                   </button>{" "}
                   <button
                     type="button"
                     onClick={() => setMobileFilterOpen(false)}
-                    className="flex-1 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-sans uppercase font-bold rounded-sm tabular-nums active:scale-[0.98] transition-all duration-200"
+                    className="flex-1 min-h-[44px] py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-sans uppercase font-bold rounded-sm tabular-nums active:scale-[0.98] transition-transform duration-180"
                   >
                     Apply ({filteredProducts.length})
                   </button>

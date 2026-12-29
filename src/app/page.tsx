@@ -19,7 +19,6 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { formatPrice, formatShippingThreshold, cn } from "@/lib/utils";
 import { SafeImage } from "@/components/ui/SafeImage";
 import {
-  MOTION_EASE,
   PANEL_TRANSITION,
   SPRING_INDICATOR,
   ScrollReveal,
@@ -183,14 +182,14 @@ export default function HomePage() {
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href="/shop?collection=new"
-                  className="px-6 py-3.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-sans uppercase tracking-wider font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.98] rounded-sm transition-all duration-200 flex items-center gap-2 group shadow-sm"
+                  className="px-6 py-3.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-sans uppercase tracking-wider font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.98] rounded-sm transition-transform duration-180 ease-editorial flex items-center gap-2 group shadow-sm"
                 >
                   <span>Shop New Arrivals</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-180 ease-editorial" />
                 </Link>{" "}
                 <Link
                   href="/shop?category=OUTERWEAR"
-                  className="px-5 py-3.5 bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-zinc-100 text-xs font-sans uppercase tracking-wider font-semibold hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-sm transition-colors duration-200"
+                  className="px-5 py-3.5 bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-zinc-100 text-xs font-sans uppercase tracking-wider font-semibold hover:bg-zinc-200 dark:hover:bg-zinc-800 active:scale-[0.98] rounded-sm transition-transform duration-180 ease-editorial"
                 >
                   Explore Technical Outerwear
                 </Link>
@@ -247,7 +246,7 @@ export default function HomePage() {
                       aria-expanded={isOpen}
                       aria-controls="hero-pin-spec-card"
                       aria-label={`Inspect pin ${pin.num}: ${pin.product.name}`}
-                      className="relative group p-2 focus-visible:outline-white rounded-full"
+                      className="relative group min-w-[44px] min-h-[44px] flex items-center justify-center p-2 focus-visible:outline-white rounded-full active:scale-95 transition-transform duration-180 ease-editorial"
                     >
                       <span
                         aria-hidden="true"
@@ -258,7 +257,7 @@ export default function HomePage() {
                       />
                       <span
                         className={cn(
-                          "relative flex items-center justify-center w-7 h-7 rounded-full border-2 text-[11px] font-mono font-bold shadow-lg transition-all duration-200 ease-editorial group-active:scale-95",
+                          "relative flex items-center justify-center w-7 h-7 rounded-full border-2 text-[11px] font-mono font-bold shadow-lg transition-transform duration-180 ease-editorial group-active:scale-95",
                           isOpen
                             ? "bg-white text-zinc-950 border-zinc-950"
                             : "bg-zinc-950 text-white border-white group-hover:bg-white group-hover:text-zinc-950"
@@ -292,7 +291,7 @@ export default function HomePage() {
                       type="button"
                       onClick={() => setActivePin(null)}
                       aria-label="Close technical spec card"
-                      className="p-1 -mr-1 -mt-1 text-zinc-500 hover:text-zinc-950 dark:hover:text-white transition-colors"
+                      className="relative p-1 -mr-1 -mt-1 text-zinc-500 hover:text-zinc-950 dark:hover:text-white active:scale-95 transition-transform duration-180 max-lg:after:content-[''] max-lg:after:absolute max-lg:after:left-1/2 max-lg:after:top-1/2 max-lg:after:-translate-x-1/2 max-lg:after:-translate-y-1/2 max-lg:after:w-11 max-lg:after:h-11"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -318,13 +317,13 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={(e) => handleQuickAddPin(e, activePinData.product)}
-                      className="flex-1 py-2 px-3 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-sans font-semibold uppercase tracking-wider text-center rounded-sm hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors"
+                      className="flex-1 py-2 px-3 max-lg:min-h-[44px] bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-sans font-semibold uppercase tracking-wider text-center rounded-sm hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.98] transition-transform duration-180 ease-editorial"
                     >
                       Quick Add
                     </button>
                     <Link
                       href={`/product/${activePinData.product.slug}`}
-                      className="py-2 px-3 border border-zinc-300 dark:border-zinc-700 text-[11px] font-sans font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 rounded-sm hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+                      className="py-2 px-3 max-lg:min-h-[44px] inline-flex items-center justify-center border border-zinc-300 dark:border-zinc-700 text-[11px] font-sans font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 rounded-sm hover:bg-zinc-100 dark:hover:bg-zinc-900 active:scale-[0.98] transition-transform duration-180 ease-editorial"
                     >
                       Inspect
                     </Link>
@@ -405,14 +404,14 @@ export default function HomePage() {
               },
             ].map((cat, idx) => (
               <ScrollReveal key={cat.title} delay={idx * 0.05}>
-                <article className="group relative aspect-[3/4] bg-zinc-900 overflow-hidden border border-zinc-200 dark:border-zinc-800 flex flex-col justify-end p-4 transition-all duration-200 hover:border-zinc-500">
+                <article className="group relative aspect-[3/4] bg-zinc-900 overflow-hidden border border-zinc-200 dark:border-zinc-800 flex flex-col justify-end p-4 hover:border-zinc-500">
                   <SafeImage
                     src={cat.image}
                     alt={`${cat.title} — ${cat.spec}`}
                     fill
                     sizes="(max-width: 768px) 50vw, 25vw"
                     className={cn(
-                      "object-cover group-hover:scale-105 transition-transform duration-500 opacity-90 group-hover:opacity-100",
+                      "object-cover group-hover:scale-105 transition-[transform,opacity] duration-240 ease-editorial opacity-90 group-hover:opacity-100",
                       cat.objectPosition
                     )}
                   />
@@ -555,7 +554,7 @@ export default function HomePage() {
                     id={`fabric-tab-${idx}`}
                     onClick={() => setActiveFabricTab(idx)}
                     className={cn(
-                      "relative px-4 sm:px-6 py-3 text-xs font-sans uppercase tracking-wider font-semibold transition-colors duration-200 whitespace-nowrap",
+                      "relative px-4 sm:px-6 py-3 max-lg:min-h-[44px] max-lg:min-w-[44px] text-xs font-sans uppercase tracking-wider font-semibold transition-[transform,opacity] duration-240 ease-editorial active:scale-[0.98] whitespace-nowrap",
                       isSelected
                         ? "text-zinc-950 dark:text-white"
                         : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200"
@@ -585,7 +584,7 @@ export default function HomePage() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.24, ease: MOTION_EASE }}
+              transition={PANEL_TRANSITION}
               className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 p-6 sm:p-10 shadow-sm"
             >
               <div className="md:col-span-6 space-y-4">
@@ -632,7 +631,7 @@ export default function HomePage() {
               <motion.div
                 initial={{ opacity: 0, scale: 1.02 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.28, ease: MOTION_EASE }}
+                transition={PANEL_TRANSITION}
                 className="md:col-span-6 relative aspect-[16/10] bg-zinc-100 dark:bg-zinc-900 overflow-hidden border border-zinc-200 dark:border-zinc-800"
               >
                 <SafeImage

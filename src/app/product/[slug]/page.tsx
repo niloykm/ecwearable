@@ -26,6 +26,7 @@ import { SizeGuideModal } from "@/components/product/SizeGuideModal";
 import { ColorVariant, SizeMeasurement } from "@/types/commerce";
 import { DEFAULT_PRODUCT_IMAGE, optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { acquireScrollLock, releaseScrollLock } from "@/lib/scrollLock";
 import {
   BACKDROP_TRANSITION,
   DRAWER_TRANSITION,
@@ -110,6 +111,7 @@ export default function ProductDetailPage({
 
   useEffect(() => {
     if (!isLightboxOpen) return;
+    acquireScrollLock();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setIsLightboxOpen(false);
@@ -123,7 +125,10 @@ export default function ProductDetailPage({
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      releaseScrollLock();
+    };
   }, [isLightboxOpen, allImages.length]);
 
   useEffect(() => {
@@ -299,7 +304,7 @@ export default function ProductDetailPage({
               <button
                 type="button"
                 onClick={() => toggleWishlistProduct(product.id)}
-                className="absolute top-4 right-4 z-10 p-2.5 bg-white/95 dark:bg-zinc-900/95 text-zinc-950 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-950 hover:text-white rounded-sm transition-colors"
+                className="absolute top-4 right-4 z-10 max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center p-2.5 bg-white/95 dark:bg-zinc-900/95 text-zinc-950 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-950 hover:text-white rounded-sm active:scale-95 transition-transform duration-180"
                 aria-label={isWishlisted ? "Remove from Wishlist" : "Save to Wishlist"}
                 aria-pressed={isWishlisted}
               >
@@ -315,7 +320,7 @@ export default function ProductDetailPage({
                       setActiveImageIndex((prev) => (prev - 1 + allImages.length) % allImages.length)
                     }
                     aria-label="Previous garment angle"
-                    className="p-2 bg-white/95 dark:bg-zinc-950/90 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-950 hover:text-white dark:hover:bg-white dark:hover:text-zinc-950 rounded-sm transition-colors"
+                    className="max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center p-2 bg-white/95 dark:bg-zinc-950/90 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-950 hover:text-white dark:hover:bg-white dark:hover:text-zinc-950 rounded-sm active:scale-95 transition-transform duration-180"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -323,7 +328,7 @@ export default function ProductDetailPage({
                     type="button"
                     onClick={() => setActiveImageIndex((prev) => (prev + 1) % allImages.length)}
                     aria-label="Next garment angle"
-                    className="p-2 bg-white/95 dark:bg-zinc-950/90 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-950 hover:text-white dark:hover:bg-white dark:hover:text-zinc-950 rounded-sm transition-colors"
+                    className="max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center p-2 bg-white/95 dark:bg-zinc-950/90 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-950 hover:text-white dark:hover:bg-white dark:hover:text-zinc-950 rounded-sm active:scale-95 transition-transform duration-180"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -337,7 +342,7 @@ export default function ProductDetailPage({
                   setIsZoomed(false);
                 }}
                 aria-label="Open full-screen inspection zoom"
-                className="absolute bottom-4 right-4 z-10 inline-flex items-center gap-1.5 px-3 py-2 bg-white/95 dark:bg-zinc-950/90 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-950 hover:text-white dark:hover:bg-white dark:hover:text-zinc-950 text-[11px] font-mono uppercase tracking-wider font-semibold rounded-sm transition-colors shadow-sm"
+                className="absolute bottom-4 right-4 z-10 max-lg:min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 bg-white/95 dark:bg-zinc-950/90 text-zinc-950 dark:text-white border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-950 hover:text-white dark:hover:bg-white dark:hover:text-zinc-950 text-[11px] font-mono uppercase tracking-wider font-semibold rounded-sm active:scale-[0.98] transition-transform duration-180 shadow-sm"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
                 <span>Inspect / Zoom</span>
@@ -359,7 +364,7 @@ export default function ProductDetailPage({
                         aria-label={`Select ${label}`}
                         aria-pressed={isActiveThumb}
                         className={cn(
-                          "group/thumb relative flex flex-col bg-zinc-100 dark:bg-zinc-900 border overflow-hidden transition-all duration-240 ease-editorial rounded-sm text-left",
+                          "group/thumb relative flex flex-col bg-zinc-100 dark:bg-zinc-900 border overflow-hidden transition-[transform,opacity] duration-240 ease-editorial active:scale-[0.98] rounded-sm text-left",
                           isActiveThumb
                             ? "border-zinc-950 dark:border-white ring-1 ring-zinc-950 dark:ring-white"
                             : "border-zinc-200 dark:border-zinc-800 opacity-80 hover:opacity-100 hover:border-zinc-400"
@@ -491,7 +496,7 @@ export default function ProductDetailPage({
                           aria-label={`Select color ${c.colorName}`}
                           aria-pressed={isColorSelected}
                           className={cn(
-                            "relative w-8 h-8 rounded-full p-1 transition-transform duration-240 ease-editorial active:scale-95",
+                            "relative w-8 h-8 rounded-full p-1 transition-transform duration-240 ease-editorial active:scale-95 max-lg:after:content-[''] max-lg:after:absolute max-lg:after:left-1/2 max-lg:after:top-1/2 max-lg:after:-translate-x-1/2 max-lg:after:-translate-y-1/2 max-lg:after:w-11 max-lg:after:h-11",
                             isColorSelected ? "scale-105" : "opacity-80 hover:opacity-100 hover:scale-105"
                           )}
                           title={c.colorName}
@@ -585,7 +590,7 @@ export default function ProductDetailPage({
                           onClick={() => setSelectedSize(s)}
                           aria-pressed={isSelected}
                           className={cn(
-                            "relative py-2.5 px-2 text-xs font-mono border rounded-sm transition-colors duration-200 text-center flex flex-col items-center justify-center gap-0.5 overflow-hidden",
+                            "relative max-lg:min-h-[44px] py-2.5 px-2 text-xs font-mono border rounded-sm active:scale-[0.98] transition-transform duration-180 text-center flex flex-col items-center justify-center gap-0.5 overflow-hidden",
                             isOutOfStock
                               ? "border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-zinc-400 line-through cursor-not-allowed"
                               : isSelected
@@ -729,7 +734,7 @@ export default function ProductDetailPage({
                     onClick={handleAddToCart}
                     disabled={selectedSize.stock === 0}
                     className={cn(
-                      "flex-1 py-4 px-6 text-xs font-sans uppercase tracking-wider font-semibold flex items-center justify-center gap-2 rounded-sm transition-all duration-200 shadow-sm",
+                      "flex-1 py-4 px-6 text-xs font-sans uppercase tracking-wider font-semibold flex items-center justify-center gap-2 rounded-sm transition-transform duration-180 ease-editorial shadow-sm",
                       selectedSize.stock === 0
                         ? "bg-zinc-300 dark:bg-zinc-800 text-zinc-600 cursor-not-allowed"
                         : "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.98]"
@@ -871,10 +876,10 @@ export default function ProductDetailPage({
                       <AnimatePresence initial={false}>
                         {isOpen && (
                           <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.24, ease: MOTION_EASE }}
+                            initial={{ opacity: 0, y: -4, clipPath: "inset(0 0 100% 0)" }}
+                            animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)" }}
+                            exit={{ opacity: 0, y: -4, clipPath: "inset(0 0 100% 0)" }}
+                            transition={PANEL_TRANSITION}
                             className="overflow-hidden"
                           >
                             {section.content}
@@ -920,7 +925,7 @@ export default function ProductDetailPage({
       {/* Sticky Mobile Purchase Bar */}
       <div
         className={cn(
-          "sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-t border-zinc-200 dark:border-zinc-800 p-3 shadow-2xl transition-all duration-250 ease-editorial",
+          "sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-t border-zinc-200 dark:border-zinc-800 p-3 shadow-2xl transition-[transform,opacity] duration-240 ease-editorial",
           showStickyBar ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
         )}
       >
@@ -946,7 +951,7 @@ export default function ProductDetailPage({
               const s = product.sizes.find((item) => item.sizeLabel === e.target.value);
               if (s) setSelectedSize(s);
             }}
-            className="px-2 py-2 text-xs font-mono bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-sm text-zinc-950 dark:text-zinc-100 focus:outline-none"
+            className="min-h-[44px] px-2 py-2 text-xs font-mono bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-sm text-zinc-950 dark:text-zinc-100 focus:outline-none"
           >
             {product.sizes.map((s) => (
               <option key={s.sizeLabel} value={s.sizeLabel} disabled={s.stock === 0}>
@@ -959,7 +964,7 @@ export default function ProductDetailPage({
             type="button"
             onClick={handleAddToCart}
             disabled={selectedSize.stock === 0}
-            className="px-4 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-sans uppercase font-bold tracking-wider rounded-sm hover:bg-zinc-800 transition-colors flex-shrink-0"
+            className="min-w-[44px] min-h-[44px] px-4 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-sans uppercase font-bold tracking-wider rounded-sm hover:bg-zinc-800 active:scale-[0.98] transition-transform duration-180 flex-shrink-0"
           >
             Add
           </button>
@@ -1031,7 +1036,7 @@ export default function ProductDetailPage({
                       setIsZoomed(false);
                     }}
                     aria-label="Close inspection lightbox"
-                    className="p-2 bg-zinc-900 border border-zinc-700 hover:border-white text-zinc-100 rounded-sm transition-colors duration-200 active:scale-[0.98]"
+                    className="max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center p-2 bg-zinc-900 border border-zinc-700 hover:border-white text-zinc-100 rounded-sm transition-transform duration-180 active:scale-[0.98]"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1048,7 +1053,7 @@ export default function ProductDetailPage({
                       setIsZoomed(false);
                     }}
                     aria-label="Previous image"
-                    className="absolute left-2 sm:left-4 z-20 p-2.5 bg-zinc-900/90 border border-zinc-700 hover:border-white text-white rounded-sm transition-all duration-200 active:scale-95"
+                    className="absolute left-2 sm:left-4 z-20 max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center p-2.5 bg-zinc-900/90 border border-zinc-700 hover:border-white text-white rounded-sm transition-transform duration-180 active:scale-95"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -1107,7 +1112,7 @@ export default function ProductDetailPage({
                       setIsZoomed(false);
                     }}
                     aria-label="Next image"
-                    className="absolute right-2 sm:right-4 z-20 p-2.5 bg-zinc-900/90 border border-zinc-700 hover:border-white text-white rounded-sm transition-all duration-200 active:scale-95"
+                    className="absolute right-2 sm:right-4 z-20 max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center p-2.5 bg-zinc-900/90 border border-zinc-700 hover:border-white text-white rounded-sm transition-transform duration-180 active:scale-95"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>

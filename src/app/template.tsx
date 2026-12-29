@@ -3,7 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
-import { MOTION_EASE } from "@/components/motion/MotionPrimitives";
+import { PANEL_TRANSITION } from "@/components/motion/MotionPrimitives";
 
 export default function Template({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -11,9 +11,9 @@ export default function Template({ children }: { children: React.ReactNode }) {
   return (
     <motion.div
       key={pathname}
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: MOTION_EASE }}
+      transition={PANEL_TRANSITION}
       className="flex-1 flex flex-col"
     >
       {children}

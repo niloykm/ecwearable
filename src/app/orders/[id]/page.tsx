@@ -98,7 +98,7 @@ export default function OrderTrackingPage({
               return (
                 <div
                   key={stepItem.status}
-                  className={`p-3 border flex flex-col justify-between min-h-[88px] transition-all ${
+                  className={`p-3 border flex flex-col justify-between min-h-[88px] transition-opacity duration-180 ${
                     isCurrent
                       ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 border-zinc-950 dark:border-white"
                       : isPast

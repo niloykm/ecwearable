@@ -2,12 +2,19 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Heart, Check } from "lucide-react";
+import { Heart, Check, Plus, X } from "lucide-react";
 import { Product, ColorVariant } from "@/types/commerce";
 import { useCommerceStore } from "@/store/useCommerceStore";
 import { formatPrice, cn } from "@/lib/utils";
 import { DEFAULT_PRODUCT_IMAGE, optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { SafeImage } from "@/components/ui/SafeImage";
+
+function isFinePointer(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches
+  );
+}
 
 interface ProductCardProps {
   product: Product;
@@ -29,6 +36,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   const [justAddedSize, setJustAddedSize] = useState<string | null>(null);
   const [isHovered, setIsHovered] = useState<boolean>(false);
   const [hoverActivated, setHoverActivated] = useState<boolean>(false);
+  const [isTouchQuickAddOpen, setIsTouchQuickAddOpen] = useState<boolean>(false);
 
   const primaryImage =
     activeColor.images?.[0] ||
@@ -54,6 +62,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
     const selectedSize = product.sizes.find((s) => s.sizeLabel === sizeLabel) || product.sizes[0];
     addToCart(product, activeColor, selectedSize, 1);
     setJustAddedSize(sizeLabel);
+    setIsTouchQuickAddOpen(false);
     toggleCart(true);
 
     setTimeout(() => {
@@ -85,15 +94,19 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
       : 0;
 
   return (
-    <article className="group relative flex flex-col bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 transition-all duration-220 ease-editorial hover:border-zinc-400 dark:hover:border-zinc-600 hover:shadow-sm">
+    <article className="group relative flex flex-col bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 hover:shadow-sm">
       {/* Aspect 3:4 Image Frame with Smooth 240ms Layered Angle Swap */}
       <div
         className="relative aspect-[3/4] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800"
         onMouseEnter={() => {
+          if (!isFinePointer()) return;
           setHoverActivated(true);
           setIsHovered(true);
         }}
-        onMouseLeave={() => setIsHovered(false)}
+        onMouseLeave={() => {
+          if (!isFinePointer()) return;
+          setIsHovered(false);
+        }}
       >
         <Link href={`/product/${product.slug}`} className="block h-full w-full relative">
           <SafeImage
@@ -108,7 +121,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             priority={priority}
             className={cn(
               imagePositionClass,
-              "transition-transform duration-280 ease-editorial group-hover:scale-[1.025]"
+              "transition-transform duration-240 ease-editorial group-hover:scale-[1.025]"
             )}
           />
           {hasAlternateAngle && hoverActivated && (
@@ -155,28 +168,69 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
           aria-pressed={isWishlisted}
           className={cn(
-            "absolute top-2.5 right-2.5 z-10 p-2 transition-all duration-200 border rounded-sm",
+            "absolute top-2.5 right-2.5 z-30 p-2 transition-[transform,opacity] duration-180 ease-editorial active:scale-95 border rounded-sm max-lg:after:content-[''] max-lg:after:absolute max-lg:after:left-1/2 max-lg:after:top-1/2 max-lg:after:-translate-x-1/2 max-lg:after:-translate-y-1/2 max-lg:after:w-11 max-lg:after:h-11",
             isWishlisted
               ? "bg-zinc-950 text-white border-zinc-950"
-              : "bg-white/95 text-zinc-800 border-zinc-200 hover:bg-zinc-950 hover:text-white dark:bg-zinc-900/90 dark:text-zinc-200 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              : "bg-white/95 text-zinc-800 border-zinc-200 hover:bg-zinc-950 hover:text-white dark:bg-zinc-900/90 dark:text-zinc-200 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
           )}
         >
           <Heart
             className={cn(
-              "w-3.5 h-3.5 transition-transform duration-200 active:scale-75",
+              "w-3.5 h-3.5 transition-transform duration-180 active:scale-75",
               isWishlisted && "fill-current text-red-500"
             )}
           />
         </button>
 
-        {/* Quick Add Size Drawer (Reveals smoothly on hover & keyboard focus-within) */}
-        <div className="absolute inset-x-0 bottom-0 z-10 translate-y-full transition-transform duration-250 ease-editorial group-hover:translate-y-0 group-focus-within:translate-y-0 bg-zinc-950/95 backdrop-blur-md p-3 text-white border-t border-zinc-800">
+        {/* Touch Quick-Add Trigger (visible on touch/coarse-pointer viewports without altering desktop 3:4 frame) */}
+        {!isTouchQuickAddOpen && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setIsTouchQuickAddOpen(true);
+            }}
+            aria-label={`Quick add size for ${product.name}`}
+            aria-expanded={isTouchQuickAddOpen}
+            className="[@media(hover:hover)_and_(pointer:fine)]:hidden absolute bottom-2.5 right-2.5 z-30 inline-flex items-center gap-1 px-2.5 py-1.5 bg-zinc-950/90 text-white text-[10px] font-mono uppercase tracking-wider font-semibold border border-zinc-800 rounded-sm backdrop-blur-sm active:scale-95 transition-transform duration-180 ease-editorial after:content-[''] after:absolute after:left-1/2 after:top-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:w-11 after:h-11"
+          >
+            <Plus className="w-3 h-3" />
+            <span>Quick Add</span>
+          </button>
+        )}
+
+        {/* Quick Add Size Drawer (Reveals smoothly on fine-pointer hover, keyboard focus-within, or touch toggle) */}
+        <div
+          className={cn(
+            "absolute inset-x-0 bottom-0 z-30 transition-transform duration-240 ease-editorial bg-zinc-950/95 backdrop-blur-md p-2.5 lg:p-3 text-white border-t border-zinc-800",
+            isTouchQuickAddOpen
+              ? "translate-y-0"
+              : "translate-y-full lg:group-hover:translate-y-0 lg:group-focus-within:translate-y-0"
+          )}
+        >
           <p className="flex items-center justify-between gap-2 mb-2">
             <span className="text-[10px] tracking-wider uppercase text-zinc-300 font-sans font-semibold">
               Quick Add Size
             </span>{" "}
-            <span className="text-[10px] font-mono text-zinc-400 tabular-nums">
-              {product.sizes.length} {product.sizes.length === 1 ? "Size" : "Sizes"}
+            <span className="flex items-center gap-2">
+              <span className="text-[10px] font-mono text-zinc-400 tabular-nums">
+                {product.sizes.length} {product.sizes.length === 1 ? "Size" : "Sizes"}
+              </span>
+              {isTouchQuickAddOpen && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIsTouchQuickAddOpen(false);
+                  }}
+                  aria-label="Close quick add sizes"
+                  className="relative p-1 text-zinc-400 hover:text-white active:scale-95 transition-transform duration-180 after:content-[''] after:absolute after:left-1/2 after:top-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:w-11 after:h-11"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </span>
           </p>{" "}
 
@@ -193,7 +247,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
                     onClick={(e) => handleQuickAdd(e, size.sizeLabel)}
                     disabled={isOutOfStock}
                     className={cn(
-                      "min-w-[34px] h-7 px-2 text-[10px] font-mono font-semibold transition-colors duration-200 flex items-center justify-center border rounded-[2px]",
+                      "max-lg:min-w-[44px] max-lg:min-h-[44px] lg:min-w-[34px] lg:h-7 px-2 text-[10px] font-mono font-semibold transition-transform duration-180 ease-editorial active:scale-95 flex items-center justify-center border rounded-[2px]",
                       isOutOfStock
                         ? "border-zinc-800 text-zinc-500 line-through cursor-not-allowed bg-zinc-900/60"
                         : isSelected
@@ -221,18 +275,20 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           {/* Swatches & Fabric Spec */}
           <div className="flex items-center justify-between gap-2">
             {product.colorVariants.length > 1 ? (
-              <div className="flex items-center gap-1.5" role="group" aria-label="Color variants">
+              <div className="relative z-30 flex items-center gap-1.5" role="group" aria-label="Color variants">
                 {product.colorVariants.map((c, idx) => (
                   <React.Fragment key={c.colorName}>
                     {idx > 0 && " "}
                     <button
                       type="button"
                       onClick={(e) => handleColorChange(e, c)}
-                      onMouseEnter={(e) => handleColorChange(e, c)}
+                      onMouseEnter={(e) => {
+                        if (isFinePointer()) handleColorChange(e, c);
+                      }}
                       aria-label={`Select color ${c.colorName}`}
                       title={c.colorName}
                       className={cn(
-                        "w-3.5 h-3.5 rounded-full border transition-all duration-200",
+                        "relative w-3.5 h-3.5 rounded-full border transition-[transform,opacity] duration-180 ease-editorial active:scale-95 max-lg:after:content-[''] max-lg:after:absolute max-lg:after:left-1/2 max-lg:after:top-1/2 max-lg:after:-translate-x-1/2 max-lg:after:-translate-y-1/2 max-lg:after:w-11 max-lg:after:h-11",
                         activeColor.colorName === c.colorName
                           ? "ring-1 ring-offset-1 ring-zinc-950 dark:ring-zinc-100 scale-110 border-zinc-400"
                           : "opacity-75 hover:opacity-100 border-zinc-300 dark:border-zinc-700"

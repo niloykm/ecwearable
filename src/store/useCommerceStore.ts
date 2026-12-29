@@ -365,7 +365,9 @@ export const useCommerceStore = create<CommerceState>()(
         const hasNonCloudinaryAssets = state.products?.some((p) =>
           p.colorVariants.some((v) =>
             v.images.some(
-              (img) => !img.startsWith('https://res.cloudinary.com/')
+              (img) =>
+                !img.startsWith('https://res.cloudinary.com/') ||
+                !img.includes('/image/upload/')
             )
           )
         );

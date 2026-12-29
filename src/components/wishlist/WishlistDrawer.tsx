@@ -8,6 +8,7 @@ import { useCommerceStore } from "@/store/useCommerceStore";
 import { formatPrice } from "@/lib/utils";
 import { DEFAULT_PRODUCT_IMAGE, getGarmentObjectPosition, optimizeCloudinaryUrl } from "@/lib/cloudinary";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { acquireScrollLock, releaseScrollLock } from "@/lib/scrollLock";
 import {
   BACKDROP_TRANSITION,
   DRAWER_TRANSITION,
@@ -27,11 +28,15 @@ export function WishlistDrawer() {
 
   useEffect(() => {
     if (!isWishlistOpen) return;
+    acquireScrollLock();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") toggleWishlist(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      releaseScrollLock();
+    };
   }, [isWishlistOpen, toggleWishlist]);
 
   const wishlistedProducts = products.filter((p) => wishlist.includes(p.id));
@@ -72,7 +77,7 @@ export function WishlistDrawer() {
                 <button
                   type="button"
                   onClick={() => toggleWishlist(false)}
-                  className="p-1.5 text-zinc-500 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-sm transition-colors"
+                  className="max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center p-1.5 text-zinc-500 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-sm active:scale-95 transition-transform duration-180"
                   aria-label="Close Wishlist"
                 >
                   <X className="w-4 h-4" />
@@ -93,7 +98,7 @@ export function WishlistDrawer() {
                     <Link
                       href="/shop"
                       onClick={() => toggleWishlist(false)}
-                      className="px-6 py-2.5 bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs uppercase tracking-wider font-sans font-semibold hover:bg-zinc-800 rounded-sm transition-colors"
+                      className="px-6 py-2.5 max-lg:min-h-[44px] inline-flex items-center justify-center bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950 text-xs uppercase tracking-wider font-sans font-semibold hover:bg-zinc-800 rounded-sm active:scale-[0.98] transition-transform duration-180"
                     >
                       Explore Catalog
                     </Link>
@@ -136,7 +141,7 @@ export function WishlistDrawer() {
                               <button
                                 type="button"
                                 onClick={() => toggleWishlistProduct(product.id)}
-                                className="text-zinc-500 hover:text-red-600 transition-colors p-1 -mr-1 -mt-1"
+                                className="relative text-zinc-500 hover:text-red-600 active:scale-95 transition-transform duration-180 p-1 -mr-1 -mt-1 max-lg:after:content-[''] max-lg:after:absolute max-lg:after:left-1/2 max-lg:after:top-1/2 max-lg:after:-translate-x-1/2 max-lg:after:-translate-y-1/2 max-lg:after:w-11 max-lg:after:h-11"
                                 aria-label={`Remove ${product.name} from wishlist`}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -159,7 +164,7 @@ export function WishlistDrawer() {
                                 moveToCartFromWishlist(product.id);
                                 toggleWishlist(false);
                               }}
-                              className="w-full py-2 px-3 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-sans uppercase tracking-wider font-semibold flex items-center justify-center gap-1.5 hover:bg-zinc-800 dark:hover:bg-zinc-200 rounded-sm transition-colors"
+                              className="w-full py-2 px-3 max-lg:min-h-[44px] bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-sans uppercase tracking-wider font-semibold flex items-center justify-center gap-1.5 hover:bg-zinc-800 dark:hover:bg-zinc-200 rounded-sm active:scale-[0.98] transition-transform duration-180"
                             >
                               <ShoppingBag className="w-3 h-3" />
                               <span>Move to Bag</span>
